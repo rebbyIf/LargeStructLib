@@ -50,7 +50,7 @@ public record LayeredGridDensityStructure(String name, Holder<StructureTemplateP
     public boolean place(List<PoolElementStructurePiece> pieces, int scale, BlockPos pos, Holder<DensityFunction> densityFunction,
                          StructureTemplateManager structureTemplateManager, Structure.GenerationContext context,
                          Map<String, CheckValue> values, PoolAliasLookup aliasLookup,
-                         LiquidSettings liquidSettings, int top, int bottom) {
+                         LiquidSettings liquidSettings, int top, int bottom, boolean[][][] checks, BlockPos gridPos) {
 
         BlockPos boundingScale = size.multiply(scale);
 
@@ -81,7 +81,9 @@ public record LayeredGridDensityStructure(String name, Holder<StructureTemplateP
         BlockPos basePos = new BlockPos(origin.getX(),
                 0, origin.getZ());
 
-        for (int y = origin.getY(); y >= bottom; y -= boundingScale.getY()) {
+        for (int y = origin.getY();
+             y >= bottom && y >= origin.getY() - (1 + maxY) * boundingScale.getY();
+             y -= boundingScale.getY()) {
             basePos = basePos.atY(y);
             if (checkPlace(basePos, scale, values, densityFunction, location, boundingSize, grid3D)) {
 
@@ -107,11 +109,18 @@ public record LayeredGridDensityStructure(String name, Holder<StructureTemplateP
             return true;
         }
 
-        StructureTemplatePool templatePool = middlePool.value();
-        if (basePos.equals(origin)) {
-            templatePool = basePool.value();
-        } else if (setY + basePos.getY() == origin.getY()) {
-            templatePool = topPool.value();
+        BlockPos checkOrigin = new BlockPos(gridPos.getX() / size.getX() * size.getX(),
+                (gridPos.getY() + yOffset) / size.getY() * size.getY(),
+                gridPos.getZ() / size.getZ() * size.getZ());
+        checkOrigin = gridPos.subtract(checkOrigin);
+        BlockPos checkEnd = checkOrigin.offset(size);
+
+        for (int x = Math.max(checkOrigin.getX(),0); x < Math.min(checkEnd.getX(), 16/scale); x++) {
+            for (int y = Math.max(checkOrigin.getY(),0); y < Math.min(checkEnd.getX(), (top-bottom) / scale); y++) {
+                for (int z = Math.max(checkOrigin.getZ(),0); z < Math.min(checkEnd.getZ(), 16/scale); z++) {
+                    checks[x][y][z] = true;
+                }
+            }
         }
 
         if (!distanceFromOrigin.equals(BlockPos.ZERO)) {
@@ -122,6 +131,12 @@ public record LayeredGridDensityStructure(String name, Holder<StructureTemplateP
 //                    random, templatePool);
         }
 
+        StructureTemplatePool templatePool = middlePool.value();
+        if (basePos.equals(origin)) {
+            templatePool = basePool.value();
+        } else if (setY + basePos.getY() == origin.getY()) {
+            templatePool = topPool.value();
+        }
         StructurePoolElement structurePoolElement = DensityStructurePiece.getStructure(pos, context.seed(), templatePool);
 
         if (structurePoolElement instanceof EmptyPoolElement) {

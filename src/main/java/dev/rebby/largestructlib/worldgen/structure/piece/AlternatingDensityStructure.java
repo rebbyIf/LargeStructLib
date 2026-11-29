@@ -43,9 +43,27 @@ public record AlternatingDensityStructure(String name, Holder<StructureTemplateP
     public boolean place(List<PoolElementStructurePiece> pieces, int scale, BlockPos pos, Holder<DensityFunction> densityFunction,
                          StructureTemplateManager structureTemplateManager, Structure.GenerationContext context,
                          Map<String, CheckValue> values, PoolAliasLookup aliasLookup,
-                         LiquidSettings liquidSettings, int top, int bottom) {
+                         LiquidSettings liquidSettings, int top, int bottom, boolean[][][] checks, BlockPos gridPos) {
 
-        BlockPos distanceFromOrigin = getDistanceFromOrigin(scale, pos, context);
+        if (boundingSize.getX() * boundingSize.getY() * boundingSize.getZ() > grid3D.size()) {
+            throw new IndexOutOfBoundsException("Scaling out of bounds for structure " + getName());
+        }
+
+        BlockPos boundingScale = size.multiply(scale);
+
+        BlockPos distanceFromOrigin = new BlockPos(
+                ((pos.getX() % boundingScale.getX()) + boundingScale.getX()) % boundingScale.getX(),
+                ((pos.getY() % boundingScale.getY()) + boundingScale.getY()) % boundingScale.getY(),
+                ((pos.getZ() % boundingScale.getZ()) + boundingScale.getZ()) % boundingScale.getZ());
+
+        LegacyRandomSource r = new LegacyRandomSource(context.seed());
+        LegacyRandomSource r1 = new LegacyRandomSource(pos.subtract(distanceFromOrigin).atY(0).asLong());
+        LegacyRandomSource random = new LegacyRandomSource(r.nextLong() + r1.nextLong());
+        int yOffset = random.nextInt(size.getY()) * scale;
+
+        distanceFromOrigin = new BlockPos(distanceFromOrigin.getX(),
+                (distanceFromOrigin.getY() + yOffset) % boundingScale.getY(),
+                distanceFromOrigin.getZ());
 
 
         BlockPos posOrigin = pos.subtract(distanceFromOrigin);
@@ -54,11 +72,24 @@ public record AlternatingDensityStructure(String name, Holder<StructureTemplateP
             return false;
         }
 
-        LegacyRandomSource r = new LegacyRandomSource(context.seed());
-        LegacyRandomSource r1 = new LegacyRandomSource(posOrigin.asLong());
-        LegacyRandomSource random = new LegacyRandomSource(r.nextLong() + r1.nextLong());
-        if (random.nextDouble() > rarity) {
+        LegacyRandomSource r2 = new LegacyRandomSource(posOrigin.asLong());
+        LegacyRandomSource random2 = new LegacyRandomSource(r1.nextLong() + r2.nextLong());
+        if (random2.nextDouble() > rarity) {
             return false;
+        }
+
+        BlockPos checkOrigin = new BlockPos(gridPos.getX() / size.getX() * size.getX(),
+                (gridPos.getY() + yOffset) / size.getY() * size.getY(),
+                gridPos.getZ() / size.getZ() * size.getZ());
+        checkOrigin = gridPos.subtract(checkOrigin);
+        BlockPos checkEnd = checkOrigin.offset(size);
+
+        for (int x = Math.max(checkOrigin.getX(),0); x < Math.min(checkEnd.getX(), 16/scale); x++) {
+            for (int y = Math.max(checkOrigin.getY(),0); y < Math.min(checkEnd.getX(), (top-bottom) / scale); y++) {
+                for (int z = Math.max(checkOrigin.getZ(),0); z < Math.min(checkEnd.getZ(), 16/scale); z++) {
+                    checks[x][y][z] = true;
+                }
+            }
         }
 
         if (!distanceFromOrigin.equals(BlockPos.ZERO)) {
@@ -91,29 +122,6 @@ public record AlternatingDensityStructure(String name, Holder<StructureTemplateP
                 liquidSettings));
 
         return true;
-    }
-
-    private @NotNull BlockPos getDistanceFromOrigin(int scale, BlockPos pos, Structure.GenerationContext context) {
-        if (boundingSize.getX() * boundingSize.getY() * boundingSize.getZ() > grid3D.size()) {
-            throw new IndexOutOfBoundsException("Scaling out of bounds for structure " + getName());
-        }
-
-        BlockPos boundingScale = size.multiply(scale);
-
-        BlockPos distanceFromOrigin = new BlockPos(
-                ((pos.getX() % boundingScale.getX()) + boundingScale.getX()) % boundingScale.getX(),
-                ((pos.getY() % boundingScale.getY()) + boundingScale.getY()) % boundingScale.getY(),
-                ((pos.getZ() % boundingScale.getZ()) + boundingScale.getZ()) % boundingScale.getZ());
-
-        LegacyRandomSource r = new LegacyRandomSource(context.seed());
-        LegacyRandomSource r1 = new LegacyRandomSource(pos.subtract(distanceFromOrigin).atY(0).asLong());
-        LegacyRandomSource random = new LegacyRandomSource(r.nextLong() + r1.nextLong());
-        int offset = random.nextInt(size.getY()) * scale;
-
-        distanceFromOrigin = new BlockPos(distanceFromOrigin.getX(),
-                (distanceFromOrigin.getY() + offset) % boundingScale.getY(),
-                distanceFromOrigin.getZ());
-        return distanceFromOrigin;
     }
 
     @Override

@@ -13,7 +13,6 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.levelgen.structure.pools.EmptyPoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasLookup;
@@ -75,7 +74,7 @@ public interface DensityStructurePiece {
     boolean place(List<PoolElementStructurePiece> pieces, int scale, BlockPos pos, Holder<DensityFunction> densityFunction,
                   StructureTemplateManager structureTemplateManager, Structure.GenerationContext context,
                   Map<String, CheckValue> values, PoolAliasLookup aliasLookup,
-                  LiquidSettings liquidSettings, int top, int bottom);
+                  LiquidSettings liquidSettings, int top, int bottom, boolean [][][] checks, BlockPos gridPos);
 
     String getName();
 

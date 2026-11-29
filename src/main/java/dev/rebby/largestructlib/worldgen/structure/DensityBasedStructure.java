@@ -12,6 +12,7 @@ import dev.rebby.largestructlib.worldgen.structure.util.MultiNoiseValueHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.DensityFunction;
@@ -127,20 +128,29 @@ public class DensityBasedStructure extends Structure {
             }
         }
 
-        int scale = (int) Math.pow(2, fac);
+        int scale = 1 << fac;
+
+        boolean [][][] checks = new boolean[16/scale][(maxY-minY)/scale][16/scale];
 
         for (int x = 0; x < 16; x += scale) {
             for (int y = minY; y < maxY; y += scale) {
                 for (int z = 0; z < 16; z += scale) {
+                    if (checks[x/scale][(y-minY)/scale][z/scale])
+                        continue;
+
+
                     BlockPos pos = startPos.offset(x, 0, z).atY(y);
 
+                    BlockPos gridPos = new BlockPos(pos.getX() >> fac,
+                            (pos.getY()-minY) >> fac,
+                            pos.getZ() >> fac);
 
 
                     for (DensityStructurePiece structure : structures) {
 
                         if (structure.place(pieces, scale, pos, densityFunction, structureTemplateManager,
                                 context, values, PoolAliasLookup.create(List.of(), pos,
-                                        context.seed()), liquidSettings, maxY, minY)) {
+                                        context.seed()), liquidSettings, maxY, minY, checks, gridPos)) {
 
                             break;
 
