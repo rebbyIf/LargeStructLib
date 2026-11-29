@@ -72,6 +72,15 @@ public record AlternatingDensityStructure(String name, Holder<StructureTemplateP
             return true;
         }
 
+        BlockPos rotOffset;
+        switch (rotation) {
+            case CLOCKWISE_90 -> rotOffset = new BlockPos(7,0,0);
+            case CLOCKWISE_180 -> rotOffset = new BlockPos(7,0,7);
+            case COUNTERCLOCKWISE_90 -> rotOffset = new BlockPos(0,0,7);
+            default -> rotOffset = BlockPos.ZERO;
+        }
+        pos = pos.offset(rotOffset);
+
         pieces.add(new PoolElementStructurePiece(
                 structureTemplateManager,
                 structurePoolElement,
