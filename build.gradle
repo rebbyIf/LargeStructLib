@@ -154,6 +154,7 @@ dependencies {
         mod("M1953qlQ", "implementation")
         mod("ayPU0OHc", "implementation")
     }
+    implementation(jarJar("io.github.llamalad7:mixinextras-neoforge:0.5.5"))
 
 
     // Example mod dependency using a mod jar from ./libs with a flat dir repository

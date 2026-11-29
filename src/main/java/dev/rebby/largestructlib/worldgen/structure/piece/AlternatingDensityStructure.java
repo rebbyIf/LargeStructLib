@@ -25,7 +25,7 @@ import java.util.Map;
 public record AlternatingDensityStructure(String name, Holder<StructureTemplatePool> pool,
                                           BlockPos boundingSize,
                                           BlockPos size, BlockPos location, List<String> grid3D,
-                                            double rarity) implements DensityStructurePiece {
+                                            double rarity, Rotation rotation) implements DensityStructurePiece {
 
     public static final MapCodec<AlternatingDensityStructure> ALTERNATING_STRUCTURE_CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
@@ -35,7 +35,8 @@ public record AlternatingDensityStructure(String name, Holder<StructureTemplateP
                             BlockPos.CODEC.optionalFieldOf("size", new BlockPos(1, 1, 1)).forGetter(AlternatingDensityStructure::size),
                             BlockPos.CODEC.fieldOf("location").forGetter(AlternatingDensityStructure::location),
                             Codec.STRING.listOf().fieldOf("grid").forGetter(AlternatingDensityStructure::grid3D),
-                            Codec.doubleRange(0.0,1.0).optionalFieldOf("rarity", 1.0).forGetter(AlternatingDensityStructure::rarity))
+                            Codec.doubleRange(0.0,1.0).optionalFieldOf("rarity", 1.0).forGetter(AlternatingDensityStructure::rarity),
+                            Rotation.CODEC.optionalFieldOf("rotation", Rotation.NONE).forGetter(structure -> structure.rotation))
                     .apply(instance, AlternatingDensityStructure::new));
 
     @Override
@@ -76,8 +77,8 @@ public record AlternatingDensityStructure(String name, Holder<StructureTemplateP
                 structurePoolElement,
                 pos,
                 structurePoolElement.getGroundLevelDelta(),
-                Rotation.NONE,
-                structurePoolElement.getBoundingBox(structureTemplateManager, pos, Rotation.NONE),
+                rotation,
+                structurePoolElement.getBoundingBox(structureTemplateManager, pos, rotation),
                 liquidSettings));
 
         return true;

@@ -2,14 +2,12 @@ package dev.rebby.largestructlib.worldgen.feature;
 
 import com.mojang.serialization.Codec;
 import dev.rebby.largestructlib.mixin.worldgen.RandomStateAccessor;
-import dev.rebby.largestructlib.worldgen.density_function.DensityFunctionWrapper;
+import dev.rebby.largestructlib.worldgen.density_function.DensityFunctionVisitorWrapper;
 import dev.rebby.largestructlib.worldgen.feature.configuration.DensitySamplerConfiguration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
@@ -17,7 +15,6 @@ import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.NotNull;
 
 public class DensitySampler extends Feature<DensitySamplerConfiguration> {
@@ -41,7 +38,7 @@ public class DensitySampler extends Feature<DensitySamplerConfiguration> {
         }
 
         RandomState randomState = RandomState.create(noiseGeneratorSettings, registryaccess.lookupOrThrow(Registries.NOISE), context.level().getSeed());
-        function = context.config().functionHolder().value().mapAll(new DensityFunctionWrapper(
+        function = context.config().functionHolder().mapAll(new DensityFunctionVisitorWrapper(
                 context.level().getSeed(),
                 noiseGeneratorSettings.useLegacyRandomSource(),
                 randomState,

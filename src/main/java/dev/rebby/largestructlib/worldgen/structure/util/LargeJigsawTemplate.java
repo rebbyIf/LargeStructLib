@@ -15,8 +15,10 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasLookup;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import org.apache.commons.compress.utils.Lists;
+import org.checkerframework.checker.units.qual.A;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -26,14 +28,14 @@ public class LargeJigsawTemplate {
 
     private final List<StructurePiece> pieces;
     private final BlockPos center;
-    private AtomicBoolean isntSetUp;
+    private final AtomicBoolean isntSetUp;
 
 
 
     public LargeJigsawTemplate(BlockPos center) {
         this.center = center;
         this.isntSetUp = new AtomicBoolean(true);
-        pieces = new CopyOnWriteArrayList<>();
+        pieces = new ArrayList<>();
     }
 
     public @NotNull Optional<Structure.GenerationStub> generate(

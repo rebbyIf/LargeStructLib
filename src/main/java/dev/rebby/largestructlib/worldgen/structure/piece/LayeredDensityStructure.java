@@ -26,7 +26,7 @@ public record LayeredDensityStructure(String name, Holder<StructureTemplatePool>
                                       Holder<StructureTemplatePool> middlePool,
                                       Holder<StructureTemplatePool> topPool, BlockPos boundingSize,
                                       BlockPos size, BlockPos location, int minY, int maxY, int yOffset,
-                                      double rarity, List<String> grid3D) implements DensityStructurePiece {
+                                      double rarity, List<String> grid3D, Rotation rotation) implements DensityStructurePiece {
 
     public static final MapCodec<LayeredDensityStructure> LAYERED_STRUCTURE_CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
@@ -41,7 +41,8 @@ public record LayeredDensityStructure(String name, Holder<StructureTemplatePool>
                             Codec.INT.fieldOf("max_y").forGetter(LayeredDensityStructure::maxY),
                             Codec.INT.optionalFieldOf("y_offset", 0).forGetter(LayeredDensityStructure::yOffset),
                             Codec.doubleRange(0.0,1.0).optionalFieldOf("rarity", 1.0).forGetter(LayeredDensityStructure::rarity),
-                            Codec.STRING.listOf().fieldOf("grid").forGetter(LayeredDensityStructure::grid3D))
+                            Codec.STRING.listOf().fieldOf("grid").forGetter(LayeredDensityStructure::grid3D),
+                            Rotation.CODEC.optionalFieldOf("rotation", Rotation.NONE).forGetter(structure -> structure.rotation))
                     .apply(instance, LayeredDensityStructure::new));
 
 
@@ -124,8 +125,8 @@ public record LayeredDensityStructure(String name, Holder<StructureTemplatePool>
                 structurePoolElement,
                 pos,
                 structurePoolElement.getGroundLevelDelta(),
-                Rotation.NONE,
-                structurePoolElement.getBoundingBox(context.structureTemplateManager(), pos, Rotation.NONE),
+                rotation,
+                structurePoolElement.getBoundingBox(context.structureTemplateManager(), pos, rotation),
                 liquidSettings));
 
         return true;

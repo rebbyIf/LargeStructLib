@@ -25,7 +25,7 @@ import java.util.Map;
 public record DefaultDensityStructure(String name, Holder<StructureTemplatePool> pool,
                                       BlockPos boundingSize,
                                       BlockPos size, BlockPos location, int yOffset, List<String> grid3D,
-                                        double rarity) implements DensityStructurePiece {
+                                        double rarity, Rotation rotation) implements DensityStructurePiece {
 
     public static final MapCodec<DefaultDensityStructure> DEFAULT_STRUCTURE_CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
@@ -36,7 +36,8 @@ public record DefaultDensityStructure(String name, Holder<StructureTemplatePool>
                             BlockPos.CODEC.fieldOf("location").forGetter(structure -> structure.location),
                             Codec.INT.optionalFieldOf("y_offset", 0).forGetter(DefaultDensityStructure::yOffset),
                             Codec.STRING.listOf().fieldOf("grid").forGetter(structure -> structure.grid3D),
-                            Codec.doubleRange(0.0,1.0).optionalFieldOf("rarity", 1.0).forGetter(structure -> structure.rarity))
+                            Codec.doubleRange(0.0,1.0).optionalFieldOf("rarity", 1.0).forGetter(structure -> structure.rarity),
+                            Rotation.CODEC.optionalFieldOf("rotation", Rotation.NONE).forGetter(structure -> structure.rotation))
                     .apply(instance, DefaultDensityStructure::new));
 
 
@@ -81,8 +82,8 @@ public record DefaultDensityStructure(String name, Holder<StructureTemplatePool>
                 structurePoolElement,
                 pos,
                 structurePoolElement.getGroundLevelDelta(),
-                Rotation.NONE,
-                structurePoolElement.getBoundingBox(context.structureTemplateManager(), pos, Rotation.NONE),
+                rotation,
+                structurePoolElement.getBoundingBox(context.structureTemplateManager(), pos, rotation),
                 liquidSettings));
 
         return true;

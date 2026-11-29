@@ -5,7 +5,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import dev.rebby.largestructlib.worldgen.density_function.DensityFunctionWrapper;
 import dev.rebby.largestructlib.worldgen.structure.check_value.CheckValue;
 import dev.rebby.largestructlib.worldgen.structure.check_value.MultiNoiseCheckValue;
 import dev.rebby.largestructlib.worldgen.structure.piece.DensityStructurePiece;

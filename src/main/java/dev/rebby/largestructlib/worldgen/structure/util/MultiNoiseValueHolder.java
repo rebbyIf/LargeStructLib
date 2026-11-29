@@ -1,17 +1,16 @@
 package dev.rebby.largestructlib.worldgen.structure.util;
 
 import dev.rebby.largestructlib.LargeStructureLib;
-import dev.rebby.largestructlib.worldgen.density_function.DensityFunctionWrapper;
+import dev.rebby.largestructlib.worldgen.density_function.DensityFunctionVisitorWrapper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
-import net.neoforged.neoforge.event.server.ServerLifecycleEvent;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -24,7 +23,7 @@ public class MultiNoiseValueHolder {
         if (instance == null) {
             instance = new MultiNoiseValueHolder();
         }
-        for (NoiseValueHolder noise : instance.noises.values()) {
+        for (DensityFunctionValueHolder noise : instance.densityFunctions.values()) {
             if (noise.values.size() > 1000000){
                 noise.values.clear();
             }
@@ -32,23 +31,23 @@ public class MultiNoiseValueHolder {
         return instance;
     }
 
-    private final Map<String, NoiseValueHolder> noises;
+    private final Map<String, DensityFunctionValueHolder> densityFunctions;
 
     private MultiNoiseValueHolder(){
-        noises = new HashMap<>();
+        densityFunctions = new HashMap<>();
     }
 
     public void instantiate(Holder<DensityFunction> noise,
                                        Structure.GenerationContext context,
                                        NoiseGeneratorSettings settings){
-        String key = noise.getRegisteredName();
-        if (noises.get(key) == null){
-            noises.put(key, new NoiseValueHolder(noise.value().mapAll(new DensityFunctionWrapper(context, settings))));
+        ResourceKey<DensityFunction> key = noise.unwrapKey().orElseThrow();
+        if (densityFunctions.get(key.location().toString()) == null){
+            densityFunctions.put(key.location().toString(), new DensityFunctionValueHolder(noise.value().mapAll(new DensityFunctionVisitorWrapper(context, settings))));
         }
     }
 
     public double getValue(Holder<DensityFunction> key, BlockPos pos){
-        NoiseValueHolder noise = noises.get(key.getRegisteredName());
+        DensityFunctionValueHolder noise = densityFunctions.get(key.unwrapKey().orElseThrow().location().toString());
         if (noise == null){
             return 0;
         }
@@ -65,19 +64,19 @@ public class MultiNoiseValueHolder {
         }
     }
 
-    private static class NoiseValueHolder {
-        private final DensityFunction noise;
+    private static class DensityFunctionValueHolder {
+        private final DensityFunction densityFunction;
         private final Map<BlockPos, Double> values;
 
-        private NoiseValueHolder(DensityFunction noise){
-            this.noise = noise;
+        private DensityFunctionValueHolder(DensityFunction noise){
+            this.densityFunction = noise;
             this.values = new HashMap<>();
         }
 
         private double getValue(BlockPos key){
             Double value = values.get(key);
             if (value == null){
-                value = noise.compute(new DensityFunction.SinglePointContext(key.getX(), key.getY(), key.getZ()));
+                value = densityFunction.compute(new DensityFunction.SinglePointContext(key.getX(), key.getY(), key.getZ()));
                 values.put(key, value);
             }
             return value;
