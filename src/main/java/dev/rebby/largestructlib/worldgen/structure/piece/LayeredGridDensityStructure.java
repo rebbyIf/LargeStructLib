@@ -109,19 +109,7 @@ public record LayeredGridDensityStructure(String name, Holder<StructureTemplateP
             return true;
         }
 
-        BlockPos checkOrigin = new BlockPos(gridPos.getX() / size.getX() * size.getX(),
-                (gridPos.getY() + yOffset) / size.getY() * size.getY(),
-                gridPos.getZ() / size.getZ() * size.getZ());
-        checkOrigin = gridPos.subtract(checkOrigin);
-        BlockPos checkEnd = checkOrigin.offset(size);
 
-        for (int x = Math.max(checkOrigin.getX(),0); x < Math.min(checkEnd.getX(), 16/scale); x++) {
-            for (int y = Math.max(checkOrigin.getY(),0); y < Math.min(checkEnd.getX(), (top-bottom) / scale); y++) {
-                for (int z = Math.max(checkOrigin.getZ(),0); z < Math.min(checkEnd.getZ(), 16/scale); z++) {
-                    checks[x][y][z] = true;
-                }
-            }
-        }
 
         if (!distanceFromOrigin.equals(BlockPos.ZERO)) {
 
@@ -138,7 +126,19 @@ public record LayeredGridDensityStructure(String name, Holder<StructureTemplateP
             templatePool = topPool.value();
         }
         StructurePoolElement structurePoolElement = DensityStructurePiece.getStructure(pos, context.seed(), templatePool);
+        BlockPos checkOrigin = new BlockPos(gridPos.getX() / size.getX() * size.getX(),
+                (gridPos.getY() + yOffset) / size.getY() * size.getY(),
+                gridPos.getZ() / size.getZ() * size.getZ());
+        checkOrigin = gridPos.subtract(checkOrigin);
+        BlockPos checkEnd = checkOrigin.offset(size);
 
+        for (int x = Math.max(checkOrigin.getX(),0); x < Math.min(checkEnd.getX(), 16/scale); x++) {
+            for (int y = Math.max(checkOrigin.getY(),0); y < Math.min(checkEnd.getX(), (top-bottom) / scale); y++) {
+                for (int z = Math.max(checkOrigin.getZ(),0); z < Math.min(checkEnd.getZ(), 16/scale); z++) {
+                    checks[x][y][z] = true;
+                }
+            }
+        }
         if (structurePoolElement instanceof EmptyPoolElement) {
             return true;
         }

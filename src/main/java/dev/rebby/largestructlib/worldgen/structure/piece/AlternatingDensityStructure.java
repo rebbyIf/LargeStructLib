@@ -78,6 +78,15 @@ public record AlternatingDensityStructure(String name, Holder<StructureTemplateP
             return false;
         }
 
+
+
+        if (!distanceFromOrigin.equals(BlockPos.ZERO)) {
+
+            return true;
+        }
+
+
+
         BlockPos checkOrigin = new BlockPos(gridPos.getX() / size.getX() * size.getX(),
                 (gridPos.getY() + yOffset) / size.getY() * size.getY(),
                 gridPos.getZ() / size.getZ() * size.getZ());
@@ -92,17 +101,11 @@ public record AlternatingDensityStructure(String name, Holder<StructureTemplateP
             }
         }
 
-        if (!distanceFromOrigin.equals(BlockPos.ZERO)) {
-
-            return true;
-        }
-
         StructurePoolElement structurePoolElement = DensityStructurePiece.getStructure(pos, context.seed(), pool.value());
 
         if (structurePoolElement instanceof EmptyPoolElement) {
             return true;
         }
-
         BlockPos rotOffset;
         switch (rotation) {
             case CLOCKWISE_90 -> rotOffset = new BlockPos(7,0,0);
