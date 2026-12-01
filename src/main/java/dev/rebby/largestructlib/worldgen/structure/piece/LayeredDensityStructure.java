@@ -69,36 +69,15 @@ public record LayeredDensityStructure(String name, Holder<StructureTemplatePool>
 
         BlockPos origin = pos.subtract(distanceFromOrigin);
 
-        boolean hasBase = false;
-        BlockPos basePos = new BlockPos(origin.getX(),
-                0, origin.getZ());
-
-        for (int y = origin.getY();
-             y >= bottom && y >= origin.getY() - (1 + maxY) * boundingScale.getY();
-             y -= boundingScale.getY()) {
-            basePos = basePos.atY(y);
-            if (checkPlace(basePos, scale, values, densityFunction, location, boundingSize, grid3D)) {
-
-                hasBase = true;
-                break;
-            }
-        }
-
-        if (!hasBase) {
+        if (!checkPlace(origin, scale, values, densityFunction, location, boundingSize, grid3D)) {
             return false;
         }
 
         LegacyRandomSource r = new LegacyRandomSource(context.seed());
-        LegacyRandomSource r1 = new LegacyRandomSource(basePos.asLong());
+        LegacyRandomSource r1 = new LegacyRandomSource(origin.asLong());
         LegacyRandomSource random = new LegacyRandomSource(r.nextLong() + r1.nextLong());
         if (random.nextDouble() > rarity) {
             return false;
-        }
-
-        int setY = random.nextInt(minY, maxY) * boundingScale.getY();
-
-        if (origin.getY() > setY + basePos.getY()) {
-            return true;
         }
 
 
@@ -109,12 +88,6 @@ public record LayeredDensityStructure(String name, Holder<StructureTemplatePool>
 
 //            return StructurePiece.checkStructure(origin, world.toServerWorld().getSeed(),
 //                    random, templatePool);
-        }
-        StructureTemplatePool templatePool = middlePool.value();
-        if (basePos.equals(origin)) {
-            templatePool = basePool.value();
-        } else if (setY + basePos.getY() == origin.getY()) {
-            templatePool = topPool.value();
         }
 
         BlockPos checkOrigin = new BlockPos(gridPos.getX() / size.getX() * size.getX(),
@@ -131,28 +104,39 @@ public record LayeredDensityStructure(String name, Holder<StructureTemplatePool>
             }
         }
 
-        StructurePoolElement structurePoolElement = DensityStructurePiece.getStructure(pos, context.seed(), templatePool);
+        int setY = random.nextInt(minY, maxY) * boundingScale.getY() + origin.getY();
 
-        if (structurePoolElement instanceof EmptyPoolElement) {
-            return true;
-        }
-        BlockPos rotOffset;
-        switch (rotation) {
-            case CLOCKWISE_90 -> rotOffset = new BlockPos(7,0,0);
-            case CLOCKWISE_180 -> rotOffset = new BlockPos(7,0,7);
-            case COUNTERCLOCKWISE_90 -> rotOffset = new BlockPos(0,0,7);
-            default -> rotOffset = BlockPos.ZERO;
-        }
-        pos = pos.offset(rotOffset);
+        for (int y = origin.getY(); y <= setY && y < top; y += boundingScale.getY()) {
 
-        pieces.add(new PoolElementStructurePiece(
-                context.structureTemplateManager(),
-                structurePoolElement,
-                pos,
-                structurePoolElement.getGroundLevelDelta(),
-                rotation,
-                structurePoolElement.getBoundingBox(context.structureTemplateManager(), pos, rotation),
-                liquidSettings));
+            StructureTemplatePool templatePool = middlePool.value();
+            if (y == origin.getY())
+                templatePool = basePool.value();
+            else if (y == setY || y == top - boundingScale.getY())
+                templatePool = topPool.value();
+
+            StructurePoolElement structurePoolElement = DensityStructurePiece.getStructure(pos.atY(y), context.seed(), templatePool);
+
+            if (structurePoolElement instanceof EmptyPoolElement) {
+                continue;
+            }
+            BlockPos rotOffset;
+            switch (rotation) {
+                case CLOCKWISE_90 -> rotOffset = new BlockPos(7, 0, 0);
+                case CLOCKWISE_180 -> rotOffset = new BlockPos(7, 0, 7);
+                case COUNTERCLOCKWISE_90 -> rotOffset = new BlockPos(0, 0, 7);
+                default -> rotOffset = BlockPos.ZERO;
+            }
+            BlockPos pos1 = pos.offset(rotOffset).atY(y);
+
+            pieces.add(new PoolElementStructurePiece(
+                    context.structureTemplateManager(),
+                    structurePoolElement,
+                    pos1,
+                    structurePoolElement.getGroundLevelDelta(),
+                    rotation,
+                    structurePoolElement.getBoundingBox(context.structureTemplateManager(), pos1, rotation),
+                    liquidSettings));
+        }
 
         return true;
     }
