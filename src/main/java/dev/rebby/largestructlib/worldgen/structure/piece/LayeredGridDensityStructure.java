@@ -117,9 +117,9 @@ public record LayeredGridDensityStructure(String name, Holder<StructureTemplateP
             }
             BlockPos rotOffset;
             switch (rotation) {
-                case CLOCKWISE_90 -> rotOffset = new BlockPos(7, 0, 0);
-                case CLOCKWISE_180 -> rotOffset = new BlockPos(7, 0, 7);
-                case COUNTERCLOCKWISE_90 -> rotOffset = new BlockPos(0, 0, 7);
+                case CLOCKWISE_90 -> rotOffset = new BlockPos(boundingScale.getZ() - 1, 0, 0);
+                case CLOCKWISE_180 -> rotOffset = new BlockPos(boundingScale.getZ() - 1, 0, boundingScale.getX() - 1);
+                case COUNTERCLOCKWISE_90 -> rotOffset = new BlockPos(0, 0, boundingScale.getX() - 1);
                 default -> rotOffset = BlockPos.ZERO;
             }
             BlockPos pos1 = pos.offset(rotOffset).atY(y);

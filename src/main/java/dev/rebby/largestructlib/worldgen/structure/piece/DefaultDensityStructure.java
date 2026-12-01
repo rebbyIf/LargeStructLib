@@ -51,6 +51,8 @@ public record DefaultDensityStructure(String name, Holder<StructureTemplatePool>
 
         BlockPos distanceFromOrigin = getDistanceFromOrigin(scale, pos);
 
+        BlockPos boundingScale = size.multiply(scale);
+
 
 
         if (!checkPlace(pos.subtract(distanceFromOrigin), scale, values, densityFunction, location, boundingSize, grid3D)) {
@@ -94,9 +96,9 @@ public record DefaultDensityStructure(String name, Holder<StructureTemplatePool>
         }
         BlockPos rotOffset;
         switch (rotation) {
-            case CLOCKWISE_90 -> rotOffset = new BlockPos(7,0,0);
-            case CLOCKWISE_180 -> rotOffset = new BlockPos(7,0,7);
-            case COUNTERCLOCKWISE_90 -> rotOffset = new BlockPos(0,0,7);
+            case CLOCKWISE_90 -> rotOffset = new BlockPos(boundingScale.getZ() - 1, 0, 0);
+            case CLOCKWISE_180 -> rotOffset = new BlockPos(boundingScale.getZ() - 1, 0, boundingScale.getX() - 1);
+            case COUNTERCLOCKWISE_90 -> rotOffset = new BlockPos(0, 0, boundingScale.getX() - 1);
             default -> rotOffset = BlockPos.ZERO;
         }
         pos = pos.offset(rotOffset);
