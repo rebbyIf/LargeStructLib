@@ -14,6 +14,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class Interpolate implements DensityFunction {
 
@@ -32,7 +33,7 @@ public class Interpolate implements DensityFunction {
         this.dy = dy;
         this.dz = dz;
         this.interpolation = interpolation;
-        values = new HashMap<>();
+        values = new ConcurrentHashMap<>();
     }
 
     @Override
@@ -149,7 +150,7 @@ public class Interpolate implements DensityFunction {
 
     @Override
     public @NotNull DensityFunction mapAll(@NotNull Visitor visitor) {
-        values = new HashMap<>();
+        values.clear();
         return visitor.apply(new Interpolate(input.mapAll(visitor), dx, dy, dz, interpolation));
     }
 

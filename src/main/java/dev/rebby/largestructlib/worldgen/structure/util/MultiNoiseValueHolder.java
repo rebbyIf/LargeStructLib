@@ -14,6 +14,7 @@ import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class MultiNoiseValueHolder {
 
@@ -34,7 +35,7 @@ public class MultiNoiseValueHolder {
     private final Map<String, DensityFunctionValueHolder> densityFunctions;
 
     private MultiNoiseValueHolder(){
-        densityFunctions = new HashMap<>();
+        densityFunctions = new ConcurrentHashMap<>();
     }
 
     public void instantiate(Holder<DensityFunction> noise,

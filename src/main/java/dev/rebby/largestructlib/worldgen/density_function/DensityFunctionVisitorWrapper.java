@@ -21,7 +21,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Copied from Minecraft's Source Code & ApolloUnknownDev's Lithostiched!
  */
 public class DensityFunctionVisitorWrapper implements DensityFunction.Visitor {
-    private final Map<DensityFunction, DensityFunction> wrapped = new HashMap<>();
+    private final Map<DensityFunction, DensityFunction> wrapped = new ConcurrentHashMap<>();
     private final boolean useLegacySource;
     private final long seed;
     final RandomState randomState;

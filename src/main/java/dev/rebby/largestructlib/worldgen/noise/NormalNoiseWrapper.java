@@ -20,7 +20,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class NormalNoiseWrapper extends NormalNoise {
 
-    private static final Map<String, Map<Vec3, Double>> cache = new HashMap<>();
+    private static final Map<String, Map<Vec3, Double>> cache = new ConcurrentHashMap<>();
 
     private final String key;
 
@@ -35,7 +35,7 @@ public class NormalNoiseWrapper extends NormalNoise {
         Vec3 pos = new Vec3(x, y, z);
 
         if (!cache.containsKey(key)) {
-            cache.put(key, new HashMap<>());
+            cache.put(key, new ConcurrentHashMap<>());
         }
         if (cache.get(key).size() > 1000000) {
             cache.get(key).clear();

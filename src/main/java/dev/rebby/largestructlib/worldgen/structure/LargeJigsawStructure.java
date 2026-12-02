@@ -86,7 +86,7 @@ public class LargeJigsawStructure extends Structure {
         this.dimensionPadding = dimensionPadding;
         this.liquidSettings = liquidSettings;
 
-        this.templateMap = new HashMap<>();
+        this.templateMap = new ConcurrentHashMap<>();
     }
 
 

@@ -19,6 +19,7 @@ import org.checkerframework.checker.units.qual.A;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -35,7 +36,7 @@ public class LargeJigsawTemplate {
     public LargeJigsawTemplate(BlockPos center) {
         this.center = center;
         this.isntSetUp = new AtomicBoolean(true);
-        pieces = new ArrayList<>();
+        pieces = Collections.synchronizedList(new ArrayList<>());
     }
 
     public @NotNull Optional<Structure.GenerationStub> generate(
