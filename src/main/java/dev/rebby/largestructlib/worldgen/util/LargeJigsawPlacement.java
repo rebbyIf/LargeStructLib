@@ -1,4 +1,4 @@
-package dev.rebby.largestructlib.worldgen.structure.util;
+package dev.rebby.largestructlib.worldgen.util;
 
 import com.google.common.collect.Lists;
 import dev.rebby.largestructlib.LargeStructureLib;

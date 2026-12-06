@@ -1,4 +1,4 @@
-package dev.rebby.largestructlib.worldgen.structure.util;
+package dev.rebby.largestructlib.worldgen.util;
 
 import dev.rebby.largestructlib.LargeStructureLib;
 import dev.rebby.largestructlib.worldgen.density_function.DensityFunctionVisitorWrapper;
@@ -7,6 +7,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.PositionalRandomFactory;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -47,12 +49,31 @@ public class MultiNoiseValueHolder {
         }
     }
 
+    public void instantiate(Holder<DensityFunction> noise,
+                            long seed,
+                            boolean useLegacySource,
+                            RandomState randomState,
+                            PositionalRandomFactory random){
+        ResourceKey<DensityFunction> key = noise.unwrapKey().orElseThrow();
+        if (densityFunctions.get(key.location().toString()) == null){
+            densityFunctions.put(key.location().toString(), new DensityFunctionValueHolder(noise.value().mapAll(new DensityFunctionVisitorWrapper(seed, useLegacySource, randomState, random))));
+        }
+    }
+
     public double getValue(Holder<DensityFunction> key, BlockPos pos){
         DensityFunctionValueHolder noise = densityFunctions.get(key.unwrapKey().orElseThrow().location().toString());
         if (noise == null){
             return 0;
         }
         return noise.getValue(pos);
+    }
+
+    public double sampleValue(Holder<DensityFunction> key, BlockPos pos){
+        DensityFunctionValueHolder noise = densityFunctions.get(key.unwrapKey().orElseThrow().location().toString());
+        if (noise == null){
+            return 0;
+        }
+        return noise.sampleValue(pos);
     }
 
     @EventBusSubscriber(modid = LargeStructureLib.MODID)
@@ -71,7 +92,7 @@ public class MultiNoiseValueHolder {
 
         private DensityFunctionValueHolder(DensityFunction noise){
             this.densityFunction = noise;
-            this.values = new HashMap<>();
+            this.values = new ConcurrentHashMap<>();
         }
 
         private double getValue(BlockPos key){
@@ -81,6 +102,10 @@ public class MultiNoiseValueHolder {
                 values.put(key, value);
             }
             return value;
+        }
+
+        private double sampleValue(BlockPos key){
+            return densityFunction.compute(new DensityFunction.SinglePointContext(key.getX(), key.getY(), key.getZ()));
         }
     }
 }

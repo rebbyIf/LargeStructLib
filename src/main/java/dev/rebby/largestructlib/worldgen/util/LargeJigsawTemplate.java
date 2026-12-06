@@ -1,4 +1,4 @@
-package dev.rebby.largestructlib.worldgen.structure.util;
+package dev.rebby.largestructlib.worldgen.util;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -15,14 +15,12 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasLookup;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import org.apache.commons.compress.utils.Lists;
-import org.checkerframework.checker.units.qual.A;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class LargeJigsawTemplate {

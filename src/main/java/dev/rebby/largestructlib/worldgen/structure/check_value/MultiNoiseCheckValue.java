@@ -3,7 +3,7 @@ package dev.rebby.largestructlib.worldgen.structure.check_value;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import dev.rebby.largestructlib.worldgen.structure.util.MultiNoiseValueHolder;
+import dev.rebby.largestructlib.worldgen.util.MultiNoiseValueHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.DensityFunction;

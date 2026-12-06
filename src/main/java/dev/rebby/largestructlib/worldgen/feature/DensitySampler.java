@@ -4,6 +4,8 @@ import com.mojang.serialization.Codec;
 import dev.rebby.largestructlib.mixin.worldgen.RandomStateAccessor;
 import dev.rebby.largestructlib.worldgen.density_function.DensityFunctionVisitorWrapper;
 import dev.rebby.largestructlib.worldgen.feature.configuration.DensitySamplerConfiguration;
+import dev.rebby.largestructlib.worldgen.structure.check_value.MultiNoiseCheckValue;
+import dev.rebby.largestructlib.worldgen.util.MultiNoiseValueHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
@@ -19,11 +21,11 @@ import org.jetbrains.annotations.NotNull;
 
 public class DensitySampler extends Feature<DensitySamplerConfiguration> {
 
-    public DensityFunction function;
+    //public DensityFunction function;
 
     public DensitySampler(Codec<DensitySamplerConfiguration> codec) {
         super(codec);
-        function = null;
+        //function = null;
     }
 
     @Override
@@ -38,12 +40,13 @@ public class DensitySampler extends Feature<DensitySamplerConfiguration> {
         }
 
         RandomState randomState = RandomState.create(noiseGeneratorSettings, registryaccess.lookupOrThrow(Registries.NOISE), context.level().getSeed());
-        function = context.config().functionHolder().mapAll(new DensityFunctionVisitorWrapper(
+        MultiNoiseValueHolder.getInstance().instantiate(
+                context.config().functionHolder(),
                 context.level().getSeed(),
                 noiseGeneratorSettings.useLegacyRandomSource(),
                 randomState,
                 ((RandomStateAccessor) (Object) randomState).getRandom()
-        ));
+        );
 
 
         BlockPos min = new BlockPos((context.origin().getX() >> 4) << 4,
@@ -59,7 +62,7 @@ public class DensitySampler extends Feature<DensitySamplerConfiguration> {
             for (int y = min.getY(); y < max.getY(); y++) {
                 for (int z = min.getZ(); z < max.getZ(); z++) {
                     for (DensitySamplerConfiguration.Sample sample : context.config().samples()) {
-                        double d = function.compute(new DensityFunction.SinglePointContext(x,y,z));
+                        double d = MultiNoiseValueHolder.getInstance().sampleValue(context.config().functionHolder(), new BlockPos(x,y,z));
                         BlockPos pos = new BlockPos(x,y,z);
                         boolean flag = level.getBlockState(pos).isAir() || context.config().replace();
                         if (d >= sample.min() && d < sample.max() && flag) {

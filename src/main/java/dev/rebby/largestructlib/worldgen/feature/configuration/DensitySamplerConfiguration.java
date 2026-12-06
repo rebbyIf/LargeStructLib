@@ -9,11 +9,11 @@ import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvi
 
 import java.util.List;
 
-public record DensitySamplerConfiguration(DensityFunction functionHolder, List<Sample> samples, boolean replace) implements FeatureConfiguration {
+public record DensitySamplerConfiguration(Holder<DensityFunction> functionHolder, List<Sample> samples, boolean replace) implements FeatureConfiguration {
 
     public static final Codec<DensitySamplerConfiguration> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                    DensityFunction.HOLDER_HELPER_CODEC.fieldOf("function").forGetter(DensitySamplerConfiguration::functionHolder),
+                    DensityFunction.CODEC.fieldOf("function").forGetter(DensitySamplerConfiguration::functionHolder),
                     Sample.CODEC.listOf().fieldOf("samples").forGetter(DensitySamplerConfiguration::samples),
                     Codec.BOOL.optionalFieldOf("replace", false).forGetter(DensitySamplerConfiguration::replace)
             ).apply(instance, DensitySamplerConfiguration::new));

@@ -48,22 +48,26 @@ public class DensityFunctionVisitorWrapper implements DensityFunction.Visitor {
         Holder<NormalNoise.NoiseParameters> holder = noiseHolder.noiseData();
         if (this.useLegacySource) {
             if (holder.is(Noises.TEMPERATURE)) {
-                NormalNoise normalnoise3 = new NormalNoiseWrapper(this.newLegacyInstance(0L), new NormalNoise.NoiseParameters(-7, (double)1.0F, new double[]{(double)1.0F}), holder.unwrapKey().orElseThrow(), false);
+                NormalNoise normalnoise3 = NormalNoise.createLegacyNetherBiome(this.newLegacyInstance(0L), new NormalNoise.NoiseParameters(-7, (double)1.0F, new double[]{(double)1.0F}));
+                //NormalNoise normalnoise3 = new NormalNoiseWrapper(this.newLegacyInstance(0L), new NormalNoise.NoiseParameters(-7, (double)1.0F, new double[]{(double)1.0F}), holder.unwrapKey().orElseThrow(), false);
                 return new DensityFunction.NoiseHolder(holder, normalnoise3);
             }
 
             if (holder.is(Noises.VEGETATION)) {
-                NormalNoise normalnoise2 = new NormalNoiseWrapper(this.newLegacyInstance(1L), new NormalNoise.NoiseParameters(-7, (double)1.0F, new double[]{(double)1.0F}), holder.unwrapKey().orElseThrow(), false);
+                NormalNoise normalnoise2 = NormalNoise.createLegacyNetherBiome(this.newLegacyInstance(1L), new NormalNoise.NoiseParameters(-7, (double)1.0F, new double[]{(double)1.0F}));
+                //NormalNoise normalnoise2 = new NormalNoiseWrapper(this.newLegacyInstance(1L), new NormalNoise.NoiseParameters(-7, (double)1.0F, new double[]{(double)1.0F}), holder.unwrapKey().orElseThrow(), false);
                 return new DensityFunction.NoiseHolder(holder, normalnoise2);
             }
 
             if (holder.is(Noises.SHIFT)) {
-                NormalNoise normalnoise1 = new NormalNoiseWrapper(this.random.fromHashOf(Noises.SHIFT.location()), new NormalNoise.NoiseParameters(0, (double)0.0F, new double[0]), holder.unwrapKey().orElseThrow(), true);
+                NormalNoise normalnoise1 = NormalNoise.create(this.random.fromHashOf(Noises.SHIFT.location()), new NormalNoise.NoiseParameters(0, (double)0.0F, new double[0]));
+                //NormalNoise normalnoise1 = new NormalNoiseWrapper(this.random.fromHashOf(Noises.SHIFT.location()), new NormalNoise.NoiseParameters(0, (double)0.0F, new double[0]), holder.unwrapKey().orElseThrow(), true);
                 return new DensityFunction.NoiseHolder(holder, normalnoise1);
             }
         }
 
-        NormalNoise normalnoise = getOrCreateNoise(holder.unwrapKey().orElseThrow());
+        //NormalNoise normalnoise = getOrCreateNoise(holder.unwrapKey().orElseThrow());
+        NormalNoise normalnoise = randomState.getOrCreateNoise(holder.unwrapKey().orElseThrow());
         return new DensityFunction.NoiseHolder(holder, normalnoise);
     }
 
