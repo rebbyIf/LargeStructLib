@@ -7,6 +7,7 @@ import dev.rebby.largestructlib.LargeStructureLib;
 import dev.rebby.largestructlib.worldgen.util.LargeJigsawTemplate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.ChunkPos;
@@ -26,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Mostly copied from Minecraft's JigsawStructure class
@@ -53,8 +55,6 @@ public class LargeJigsawStructure extends Structure {
     private final List<PoolAliasBinding> poolAliases;
     private final DimensionPadding dimensionPadding;
     private final LiquidSettings liquidSettings;
-
-    private ChunkPos at = null;
 
     public LargeJigsawStructure(StructureSettings settings,
                                 Holder<StructureTemplatePool> startPool,
@@ -88,6 +88,15 @@ public class LargeJigsawStructure extends Structure {
         this.templateMap = new ConcurrentHashMap<>();
     }
 
+    @Override
+    public @NotNull Optional<GenerationStub> findValidGenerationPoint(@NotNull GenerationContext context) {
+        BlockPos blockpos = context.chunkPos().getWorldPosition().atY(startHeight.sample(context.random(), new WorldGenerationContext(context.chunkGenerator(), context.heightAccessor())));
+        if (!context.validBiome().test(context.chunkGenerator().getBiomeSource().getNoiseBiome(QuartPos.fromBlock(blockpos.getX()), QuartPos.fromBlock(blockpos.getY()), QuartPos.fromBlock(blockpos.getZ()), context.randomState().sampler())))
+            return Optional.empty();
+
+        return findGenerationPoint(context);
+    }
+
 
 
     @Override
@@ -103,19 +112,6 @@ public class LargeJigsawStructure extends Structure {
         if (templateMap.get(key) == null || templateMap.get(key) instanceof LargeJigsawTemplate.Empty) {
             LargeStructureLib.LOGGER.info("Generating large jigsaw structure at: {}, {}", key.x,key.z);
             templateMap.put(key, new LargeJigsawTemplate(key.getWorldPosition().atY(i)));
-        }
-        if (!key.equals(at)){
-            for (int kx = -2; kx <= 2; kx++){
-                for (int kz = -2; kz <= 2; kz++){
-                    if (Math.abs(kx) != 2 && Math.abs(kz) != 2){
-                        continue;
-                    }
-                    ChunkPos key1 = new ChunkPos(key.x + kx*j, key.z + kz*j);
-                    templateMap.put(key1, new LargeJigsawTemplate.Empty(key.getWorldPosition().atY(i)));
-                }
-            }
-
-            at = key;
         }
         return templateMap.get(key).generate(
                 context,

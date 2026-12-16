@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -16,16 +17,15 @@ import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasLookup;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import org.apache.commons.compress.utils.Lists;
 import org.jetbrains.annotations.NotNull;
+import telepathicgrunt.structure_layout_optimizer.utils.BoxOctree;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class LargeJigsawTemplate {
 
-    private final List<StructurePiece> pieces;
+    private final Map<ChunkPos, List<StructurePiece>> pieces;
     private final BlockPos center;
     private final AtomicBoolean isntSetUp;
 
@@ -34,7 +34,8 @@ public class LargeJigsawTemplate {
     public LargeJigsawTemplate(BlockPos center) {
         this.center = center;
         this.isntSetUp = new AtomicBoolean(true);
-        pieces = Collections.synchronizedList(new ArrayList<>());
+        pieces = new ConcurrentHashMap<>();
+        //pieces = Collections.synchronizedList(new ArrayList<>());
     }
 
     public @NotNull Optional<Structure.GenerationStub> generate(
@@ -57,8 +58,8 @@ public class LargeJigsawTemplate {
             LegacyRandomSource r1 = new LegacyRandomSource(center.asLong());
             LegacyRandomSource r2 = new LegacyRandomSource(salt);
             LegacyRandomSource r3 = new LegacyRandomSource(r.nextLong() + r1.nextLong() + r2.nextLong());
-            if (r3.nextFloat() <= frequency)
-                pieces.addAll(setUp(
+            if (r3.nextFloat() <= frequency) {
+                List<StructurePiece> pieces1 = Collections.synchronizedList(setUp(
                         context,
                         startPool,
                         startJigsawName,
@@ -73,28 +74,26 @@ public class LargeJigsawTemplate {
                         new LegacyRandomSource(r.nextLong() + r1.nextLong() + r2.nextLong())));
 
 
+                for (StructurePiece piece : pieces1){
+                    ChunkPos chunkPos = new ChunkPos(piece.getLocatorPosition());
+                    List<StructurePiece> chunkPieces = pieces.computeIfAbsent(chunkPos, k -> Collections.synchronizedList(new ArrayList<>()));
+                    chunkPieces.add(piece);
+                }
+            }
+
+
             isntSetUp.set(false);
         }
 
-        List<StructurePiece> pieces2 = Lists.newArrayList();
-        BoundingBox chunkBorder = BoundingBox.fromCorners(pos.atY(0), pos.offset(15,0,15).atY(0));
-        for (StructurePiece piece : pieces) {
-            if (chunkBorder.isInside(piece.getBoundingBox().minX(),
-                    0,
-                    piece.getBoundingBox().minZ())) {
-                pieces2.add(piece);
-            }
-        }
+        ChunkPos key = new ChunkPos(pos);
+        List<StructurePiece> pieces2 = pieces.get(key);
 
-        if (pieces2.isEmpty()) {
+        if (pieces2 == null || pieces2.isEmpty()) {
             return Optional.empty();
         }
 
         return Optional.of(new Structure.GenerationStub(pieces2.getFirst().getLocatorPosition(), (builder) -> {
-            pieces2.forEach(structurePiece -> {
-                builder.addPiece(structurePiece);
-                //pieces.remove(structurePiece);
-            });
+            pieces2.forEach(builder::addPiece);
         }));
     }
 
